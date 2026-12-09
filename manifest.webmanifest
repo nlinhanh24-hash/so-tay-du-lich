@@ -1,0 +1,16 @@
+{
+  "name": "Sổ link du lịch",
+  "short_name": "Sổ du lịch",
+  "description": "Sổ chung của hội bạn: link du lịch, review và lịch trình.",
+  "lang": "vi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#BFE2FF",
+  "theme_color": "#BFE2FF",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
