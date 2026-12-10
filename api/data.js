@@ -5,13 +5,14 @@ const KINDS = ["links", "reviews", "trips", "prefs"];
 const ID_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
 function supa(path, opts) {
-  const base = String(process.env.SUPABASE_URL || "").replace(/\/$/, "");
-  const key = process.env.SUPABASE_SERVICE_KEY;
+  const base = String(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/$/, "");
+  const key = process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY;
   return fetch(base + "/rest/v1/" + path, {
     ...opts,
     headers: {
       apikey: key,
-      Authorization: "Bearer " + key,
+      // Khoá kiểu mới (sb_secret_...) không phải JWT: chỉ gửi qua apikey. Khoá cũ (service_role, eyJ...) gửi cả hai.
+      ...(String(key).startsWith("sb_") ? {} : { Authorization: "Bearer " + key }),
       "Content-Type": "application/json",
       ...((opts && opts.headers) || {}),
     },
@@ -21,13 +22,13 @@ function supa(path, opts) {
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (!ok(req)) return res.status(401).json({ error: "auth", code: "auth" });
-  if (!process.env.SUPABASE_URL || !process.env.SUPABASE_SERVICE_KEY) {
+  if (!(process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL) || !(process.env.SUPABASE_SERVICE_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) {
     return res.status(500).json({ error: "Thiếu SUPABASE_URL hoặc SUPABASE_SERVICE_KEY", code: "config" });
   }
   try {
     if (req.method === "GET") {
       const r = await supa("entries?select=kind,id,data&order=updated_at.desc&limit=5000");
-      if (!r.ok) return res.status(502).json({ error: "Supabase " + r.status, code: "upstream_error" });
+      if (!r.ok) return res.status(502).json({ error: "Supabase " + r.status + ": " + (await r.text().catch(() => "")).slice(0, 300), code: "upstream_error" });
       return res.status(200).json({ rows: await r.json() });
     }
     if (req.method === "POST") {
