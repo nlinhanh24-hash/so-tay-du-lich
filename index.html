@@ -280,8 +280,9 @@ a.card{text-decoration:none;color:inherit}
 "use strict";
 
 var CATS=[
-  {k:"food",n:"Ăn uống",e:"🍜"},{k:"spot",n:"Check-in",e:"📍"},{k:"saving",n:"Tips săn chi phí",e:"💸"},{k:"move",n:"Di chuyển",e:"🚌"},
-  {k:"stay",n:"Lưu trú",e:"🛏️"},{k:"plan",n:"Lịch trình",e:"🗺️"},{k:"warn",n:"Lưu ý",e:"⚠️"},{k:"other",n:"Khác",e:"✨"}
+  {k:"food",n:"Ăn uống",e:"🍜"},{k:"spot",n:"Check-in",e:"📍"},{k:"shop",n:"Mua sắm",e:"🛍️"},{k:"saving",n:"Tips săn chi phí",e:"💸"},
+  {k:"tips",n:"Tips chung",e:"💡"},{k:"move",n:"Di chuyển",e:"🚌"},{k:"stay",n:"Lưu trú",e:"🛏️"},{k:"tour",n:"Tour thiết kế sẵn",e:"🎒"},
+  {k:"plan",n:"Lịch trình",e:"🗺️"},{k:"warn",n:"Lưu ý",e:"⚠️"},{k:"other",n:"Khác",e:"✨"}
 ];
 var DEF=[
   {name:"Việt Nam",code:"VN",h:4},{name:"Thái Lan",code:"TH",h:222},{name:"Singapore",code:"SG",h:332},
@@ -311,7 +312,7 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){retur
 function fold(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/gi,"d").toLowerCase().trim()}
 function S(v,n){return String(v==null?"":v).trim().slice(0,n)}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
-function cat(k){return CATS.filter(function(c){return c.k===k})[0]||CATS[7]}
+function cat(k){return CATS.filter(function(c){return c.k===k})[0]||CATS[CATS.length-1]}
 function validCat(k){return CATS.some(function(c){return c.k===k})}
 function stars(n){n=Math.max(0,Math.min(5,Math.round(n||0)));return Array(n+1).join("★")+Array(6-n).join("☆")}
 
@@ -586,8 +587,8 @@ function classify(url,caption){
       "---","Link: "+url,"Caption: "+S(caption,1500),"---",
       "Các nước đã có: "+known+".",
       "Tỉnh/thành hay gặp: "+areaHints()+".",
-      "Các mục: food = ăn uống, quán cà phê; spot = địa điểm check-in, tham quan; saving = tips săn vé, săn deal, tiết kiệm chi phí; move = di chuyển, visa, eSIM; stay = khách sạn, homestay; plan = lịch trình, thời điểm đi; warn = lưu ý, lừa đảo, văn hoá; other = còn lại.",
-      "Trả về duy nhất một JSON: {\"countries\":[{\"name\":\"tên nước tiếng Việt\",\"code\":\"mã ISO 2 chữ\"}],\"city\":\"tỉnh hoặc thành phố nếu biết, nếu không thì rỗng\",\"category\":\"food|spot|saving|move|stay|plan|warn|other\",\"title\":\"tiêu đề ngắn tiếng Việt, tối đa 70 ký tự, hoặc rỗng nếu không biết\",\"confidence\":\"high|low\"}",
+      "Các mục: food = ăn uống, quán cà phê; spot = địa điểm check-in, tham quan; shop = mua sắm, mua quà, chợ, mall, outlet, đồ nên mua; saving = tips săn vé, săn deal, tiết kiệm chi phí; tips = mẹo chung khi đi du lịch (đồ cần mang, kinh nghiệm, cách làm, không gắn với một địa điểm cụ thể); move = di chuyển, visa, eSIM; stay = khách sạn, homestay; tour = tour trọn gói hoặc lịch trình thiết kế sẵn của công ty du lịch, combo, tour ghép; plan = lịch trình tự đi, thời điểm đi; warn = lưu ý, lừa đảo, văn hoá; other = còn lại.",
+      "Trả về duy nhất một JSON: {\"countries\":[{\"name\":\"tên nước tiếng Việt\",\"code\":\"mã ISO 2 chữ\"}],\"city\":\"tỉnh hoặc thành phố nếu biết, nếu không thì rỗng\",\"category\":\"food|spot|shop|saving|tips|move|stay|tour|plan|warn|other\",\"title\":\"tiêu đề ngắn tiếng Việt, tối đa 70 ký tự, hoặc rỗng nếu không biết\",\"confidence\":\"high|low\"}",
       "Nếu nước đã có trong danh sách thì dùng đúng tên đó. Link nói về nhiều nước thì liệt kê hết."
     ].join("\n");
     return sample.json(prompt,{modelTier:"quick"});
